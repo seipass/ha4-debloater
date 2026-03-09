@@ -1,0 +1,40 @@
+{
+  "name": "ha4-debloater",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "node make-icon.js && electron-packager . \"Ha4 Debloater\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --ignore=\"^/build\" --ignore=\"^/dist\"",
+    "release": "npm run build && node zip-release.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "archiver": "^7.0.1",
+    "electron": "^40.8.0",
+    "electron-builder": "^26.8.1",
+    "electron-packager": "^17.1.2",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.34.5"
+  },
+  "build": {
+    "appId": "com.hasilan.ha4debloater",
+    "productName": "Ha4 Debloater",
+    "copyright": "Copyright © 2026",
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    }
+  }
+}

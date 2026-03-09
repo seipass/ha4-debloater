@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ha4 Debloater</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="titlebar">
+        <div class="drag-region">Ha4 Debloater - v1.0.0</div>
+    </div>
+    
+    <div id="admin-warning" class="hidden">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        WARNING: Application is not running as Administrator. Some system tweaks and debloating scripts may fail!
+    </div>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="aaa.svg" class="logo-icon" alt="Ha4 Logo">
+                <span>Ha4 Debloater</span>
+            </div>
+            <nav>
+                <button class="nav-item active" data-target="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line></svg>
+                    Dashboard
+                </button>
+                <button class="nav-item" data-target="debloat">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    System Debloat
+                </button>
+                <button class="nav-item" data-target="privacy">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    Privacy Module
+                </button>
+                <button class="nav-item" data-target="performance">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    Overclock/Tweaks
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn primary" style="width: 100%; border-radius: 6px; padding: 10px; margin-bottom: 16px; font-size: 11px; justify-content: center; gap: 6px;" onclick="openConsole()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                    VIEW CONSOLE
+                </button>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="status-indicator"></div>
+                    <span id="system-status-text">SYSTEM ONLINE</span>
+                </div>
+            </div>
+        </aside>
+        
+        <main class="content">
+            <!-- DASHBOARD -->
+            <div id="dashboard" class="page active">
+                <header>
+                    <h1>SYSTEM OVERVIEW</h1>
+                    <p class="subtitle">Hardware metrics and OS status</p>
+                </header>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-title">CPU PROCESSOR</div>
+                        <div class="stat-value" id="stat-cpu">Scanning...</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">MEMORY (FREE / TOTAL)</div>
+                        <div class="stat-value"><span class="highlight" id="stat-ram-free">0</span> / <span id="stat-ram-total">0</span> GB</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">OS VERSION</div>
+                        <div class="stat-value" id="stat-os">Scanning...</div>
+                    </div>
+                    <div class="stat-card highlight-card">
+                        <div class="stat-title">OPTIMIZATION LEVEL</div>
+                        <div class="stat-value text-glow" id="opt-level">SUB-OPTIMAL</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 30%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="restore-banner">
+                    <div class="restore-banner-content">
+                        <div class="restore-banner-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <div class="restore-banner-text">
+                            <strong>Before optimizing, create a restore point.</strong>
+                            <span>This allows you to safely undo any changes if something goes wrong.</span>
+                        </div>
+                        <button class="btn restore-btn" onclick="runAction(this, 'create-restore-point')">
+                            <span class="btn-spinner"></span>
+                            <span>CREATE RESTORE POINT</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3 class="section-title">SUGGESTED ACTIONS</h3>
+                    <div class="action-list">
+                        <div class="action-row" onclick="document.querySelector('[data-target=\'debloat\']').click()">
+                            <span class="action-name">Run Full Debloat Sequence</span>
+                            <span class="action-arrow">→</span>
+                        </div>
+                        <div class="action-row" onclick="document.querySelector('[data-target=\'privacy\']').click()">
+                            <span class="action-name">Block Telemetry Tracking</span>
+                            <span class="action-arrow">→</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEBLOAT -->
+            <div id="debloat" class="page">
+                <header>
+                    <h1>DEBLOAT PROTOCOL</h1>
+                    <p class="subtitle">Purge unnecessary telemetry and sponsored applications.</p>
+                </header>
+                
+                <div class="card-grid">
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>BLOATWARE PURGE</h3>
+                            <button class="btn primary" onclick="runAction(this, 'debloat-apps')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Removes Candy Crush, Xbox apps, 3D Builder, Solitaire, and other sponsored UWP packages.</p>
+                        <div class="status" id="status-debloat-apps"></div>
+                    </div>
+                    
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>ONEDRIVE TERMINATION</h3>
+                            <button class="btn danger" onclick="runAction(this, 'remove-onedrive')">
+                                <span class="btn-spinner"></span>
+                                <span>DESTROY</span>
+                            </button>
+                        </div>
+                        <p>Kills all OneDrive processes and runs the system uninstaller to completely wipe OneDrive.</p>
+                        <div class="status" id="status-remove-onedrive"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>REMOVE CORTANA</h3>
+                            <button class="btn danger" onclick="runAction(this, 'remove-cortana')">
+                                <span class="btn-spinner"></span>
+                                <span>DESTROY</span>
+                            </button>
+                        </div>
+                        <p>Removes the Cortana UWP package and disables the Cortana search integration in the taskbar.</p>
+                        <div class="status" id="status-remove-cortana"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>REMOVE EDGE BLOAT</h3>
+                            <button class="btn danger" onclick="runAction(this, 'remove-edge-bloat')">
+                                <span class="btn-spinner"></span>
+                                <span>DESTROY</span>
+                            </button>
+                        </div>
+                        <p>Disables Edge desktop shortcut creation, first-run experience, and startup boost background tasks.</p>
+                        <div class="status" id="status-remove-edge-bloat"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE WIDGETS</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-widgets')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables the Windows 11 Widgets panel and its background web content preloading.</p>
+                        <div class="status" id="status-disable-widgets"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE COPILOT</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-copilot')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables the Windows Copilot sidebar via Group Policy to prevent background AI services.</p>
+                        <div class="status" id="status-disable-copilot"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>CLEAN TEMP FILES</h3>
+                            <button class="btn primary" onclick="runAction(this, 'clean-temp')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Deletes temporary files from TEMP, Windows Temp, Prefetch, and SoftwareDistribution cache.</p>
+                        <div class="status" id="status-clean-temp"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRIVACY -->
+            <div id="privacy" class="page">
+                 <header>
+                    <h1>PRIVACY SHIELD</h1>
+                    <p class="subtitle">Halt diagnostic data transmission and generic tracking.</p>
+                </header>
+                <div class="card-grid">
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE TELEMETRY</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-telemetry')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables Windows CEIP, DiagTrack service, and scheduled telemetry data collectors.</p>
+                        <div class="status" id="status-disable-telemetry"></div>
+                    </div>
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>BLOCK AD ID</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-ad-id')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Nullifies your unique advertising ID preventing cross-app targeting and data fingerprinting.</p>
+                        <div class="status" id="status-disable-ad-id"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE ACTIVITY HISTORY</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-activity-history')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Stops Windows from collecting Timeline activity history and uploading it to Microsoft servers.</p>
+                        <div class="status" id="status-disable-activity-history"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE LOCATION TRACKING</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-location')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Prevents Windows and apps from accessing your GPS/Wi-Fi based location data.</p>
+                        <div class="status" id="status-disable-location"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>BLOCK FEEDBACK REQUESTS</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-feedback')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables Windows periodically prompting for feedback via pop-up notifications.</p>
+                        <div class="status" id="status-disable-feedback"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE APP SUGGESTIONS</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-suggestions')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Stops Windows from showing suggested apps in the Start Menu and lock screen tips.</p>
+                        <div class="status" id="status-disable-suggestions"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE CLOUD CLIPBOARD</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-clipboard-sync')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables clipboard syncing across devices via your Microsoft account to keep clipboard data local.</p>
+                        <div class="status" id="status-disable-clipboard-sync"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE WEB SEARCH</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-web-search')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Prevents the Start Menu and Taskbar search from sending queries to Bing web search.</p>
+                        <div class="status" id="status-disable-web-search"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PERFORMANCE -->
+            <div id="performance" class="page">
+                <header>
+                    <h1>PERFORMANCE INJECTION</h1>
+                    <p class="subtitle">Focus system resources strictly on required processes.</p>
+                </header>
+                <div class="card-grid">
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>FREEZE BACKGROUND APPS</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-bg-apps')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>System-wide policy change to stop dormant UWP apps from consuming active RAM and CPU cycles.</p>
+                        <div class="status" id="status-disable-bg-apps"></div>
+                    </div>
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>OPTIMIZE VISUALS</h3>
+                            <button class="btn primary" onclick="runAction(this, 'optimize-visuals')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Forces the UI rendering engine into high-performance mode, disabling animations and transparency.</p>
+                        <div class="status" id="status-optimize-visuals"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>HIGH PERFORMANCE POWER PLAN</h3>
+                            <button class="btn primary" onclick="runAction(this, 'power-plan')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Activates the "High Performance" power plan to maximize CPU clock speeds at all times.</p>
+                        <div class="status" id="status-power-plan"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE HIBERNATION</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-hibernation')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables hibernation mode and deletes the hiberfil.sys file to reclaim disk space.</p>
+                        <div class="status" id="status-disable-hibernation"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE SEARCH INDEXING</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-indexing')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Stops and disables the Windows Search Indexer service that constantly scans files in the background.</p>
+                        <div class="status" id="status-disable-indexing"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE SYSMAIN (SUPERFETCH)</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-sysmain')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables the SysMain/Superfetch service that preloads apps into memory, freeing up RAM on low-spec PCs.</p>
+                        <div class="status" id="status-disable-sysmain"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>NETWORK OPTIMIZATION</h3>
+                            <button class="btn primary" onclick="runAction(this, 'network-optimize')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables Nagle's algorithm delay, enables Direct Cache Access, and optimizes TCP auto-tuning.</p>
+                        <div class="status" id="status-network-optimize"></div>
+                    </div>
+
+                    <div class="action-card">
+                        <div class="card-header">
+                            <h3>DISABLE GAME BAR / DVR</h3>
+                            <button class="btn primary" onclick="runAction(this, 'disable-gamebar')">
+                                <span class="btn-spinner"></span>
+                                <span>EXECUTE</span>
+                            </button>
+                        </div>
+                        <p>Disables Xbox Game Bar overlay and background Game DVR recording that waste GPU resources.</p>
+                        <div class="status" id="status-disable-gamebar"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modal -->
+    <div id="terminal-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>// SYSTEM CONSOLE</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="terminal-body" id="terminal-output">
+                Waiting for input...
+            </div>
+        </div>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
